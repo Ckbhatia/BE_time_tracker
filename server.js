@@ -1,9 +1,9 @@
-const { ApolloServer, gql } = require('apollo-server')
-const { resolvers } = require('./resolvers')
+const { ApolloServer, gql } = require("apollo-server");
+const { resolvers } = require("./resolvers");
 
-const { getUserId } = require('./utils')
+const { getUserId } = require("./utils");
 
-require('dotenv').config()
+require("dotenv").config();
 
 const typeDefs = gql`
   type Query {
@@ -23,21 +23,21 @@ const typeDefs = gql`
     username: String
     name: String
   }
-`
+`;
 
 const server = new ApolloServer({
   cors: {
-		origin: process.env.ALLOWED_ORIGIN,
-		credentials: true
+    origin: process.env.ALLOWED_ORIGIN,
+    credentials: true,
   },
   typeDefs,
   resolvers,
   context: ({ req }) => {
-    const userId = getUserId(req)
-    return { ...req, userId }
-  }
-})
+    const userId = getUserId(req);
+    return { ...req, userId };
+  },
+});
 
 server.listen({ port: process.env.PORT || 4000 }).then(({ url }) => {
-  console.log(`🚀 Server ready at ${url}`)
-})
+  console.log(`🚀 Server ready at ${url}`);
+});

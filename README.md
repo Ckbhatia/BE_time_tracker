@@ -1,34 +1,42 @@
-# nodejs-express
+# hasura-simple-auth
+Simple Auth Server For Signup &amp; Login Mutation
 
-This is a starter kit for `nodejs` with `express`. To get started:
+**Setup**
+1. npm install
+1. follow https://docs.hasura.io/1.0/graphql/manual/auth/jwt.html for setting up JWT mode
+1. edit config.json
+1. npm start
+1. add url to remote schemas
+   1. using docker and localhost? https://docs.hasura.io/1.0/graphql/manual/deployment/docker/index.html#network-config
+1. add required schema
 
-Firstly, [download the starter-kit](https://github.com/hasura/codegen-assets/raw/master/nodejs-express/nodejs-express.zip) and `cd` into it.
+**Required Schema**
+Table Name: `User`
+- id (uuid)
+- email (string/text)
+- password (string/text)
 
+```PLpgSQL
+CREATE TABLE public."user" (
+    id uuid DEFAULT public.gen_random_uuid() NOT NULL,
+    email text NOT NULL,
+    password text NOT NULL
+);
+
+ALTER TABLE ONLY public."user"
+    ADD CONSTRAINT user_email_key UNIQUE (email);
+    
+ALTER TABLE ONLY public."user"
+    ADD CONSTRAINT user_pkey PRIMARY KEY (id);
 ```
-npm ci
-npm start
+
+**Queries**
+```
+me { email } // Used for login check
 ```
 
-## Development
-
-The entrypoint for the server lives in `src/server.js`.
-
-If you wish to add a new route (say `/greet`) , you can add it directly in the `server.js` as:
-
-```js
-app.post('/greet', (req, res) => {
-  return res.json({
-    "greeting": "have a nice day"
-  });
-});
+**Mutations**
 ```
-
-### Throwing erros
-
-You can throw an error object or a list of error objects from your handler. The response must be 4xx and the error object must have a string field called `message`.
-
-```js
-retun res.status(400).json({
-  message: 'invalid email'
-});
+login(email: String, password: String) { token }
+signup(email: String, password: String) { token }
 ```
