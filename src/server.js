@@ -1,22 +1,43 @@
-const express = require("express");
-const bodyParser = require("body-parser");
+const { ApolloServer, gql } = require('apollo-server')
+const { resolvers } = require('./resolvers')
 
-const app = express();
+const { getUserId } = require('./utils')
 
-const PORT = process.env.PORT || 3000;
+require('dotenv').config()
 
-app.use(bodyParser.json());
+const typeDefs = gql`
+  type Query {
+    me: User!
+  }
+  type Mutation {
+    signup(name: String!, username: String!, email: String!, password: String!): AuthPayload!
+    login(email: String!, password: String!): AuthPayload!
+  }
+  type AuthPayload {
+    token: String
+    id: Int
+  }
+  type User {
+    id: Int
+    email: String
+    username: String
+    name: String
+  }
+`
 
-// paste the code from codegen here
+const server = new ApolloServer({
+  cors: {
+		origin: process.env.ALLOWED_ORIGIN,
+		credentials: true
+  },
+  typeDefs,
+  resolvers,
+  context: ({ req }) => {
+    const userId = getUserId(req)
+    return { ...req, userId }
+  }
+})
 
-
-
-
-
-app.post('/hello', async (req, res) => {
-  return res.json({
-    hello: "world"
-  });
-});
-
-app.listen(PORT);
+server.listen({ port: process.env.PORT || 4000 }).then(({ url }) => {
+  console.log(`🚀 Server ready at ${url}`)
+})
