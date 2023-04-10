@@ -12,7 +12,7 @@ const graphql = new GraphQLClient(process.env.ENDPOINT, {
 
 const LOGIN = `
   query($email: String!) {
-    users(where: {email: {_eq: $email}}) {
+    time_tracker_users(where: {email: {_eq: $email}}) {
       id,
       email,
       username,
@@ -23,7 +23,7 @@ const LOGIN = `
 
 const SIGNUP = `
   mutation ($name: String!, $username: String!, $email: String!, $password: String!) {
-    insert_users(objects: {email: $email, password: $password, name: $name, username: $username}) {
+    insert_time_tracker_users(objects: {email: $email, password: $password, name: $name, username: $username}) {
       returning {
         id
         username
