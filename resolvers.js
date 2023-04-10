@@ -22,7 +22,7 @@ const LOGIN = `
 `;
 
 const SIGNUP = `
-  mutation ($name: String!, $username: String!, $email: String!, $password: String!) {
+  mutation($name: String!, $username: String!, $email: String!, $password: String!) {
     insert_time_tracker_users(objects: {email: $email, password: $password, name: $name, username: $username}) {
       returning {
         id
@@ -58,12 +58,13 @@ const resolvers = {
   Mutation: {
     signup: async (_, { email, password, name, username }) => {
       const hashedPassword = await bcrypt.hash(password, 10);
-      console.log(email, "sign-up");
+      console.dir(email, password, name, username, "sign-up");
 
       const user = await graphql
         .request(SIGNUP, { email, password: hashedPassword, name, username })
         .then((data) => {
-          return data.time_tracker_users.returning[0];
+          console.log(data, "data");
+          return data.insert_time_tracker_users.returning[0];
         });
 
       const token = jwt.sign(
