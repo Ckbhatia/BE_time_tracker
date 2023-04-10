@@ -1,14 +1,14 @@
-const { GraphQLClient } = require('graphql-request')
-const bcrypt = require('bcryptjs')
-const jwt = require('jsonwebtoken')
+const { GraphQLClient } = require("graphql-request");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
-require('dotenv').config()
+require("dotenv").config();
 
 const graphql = new GraphQLClient(process.env.ENDPOINT, {
   headers: {
-    'X-Hasura-Admin-Secret': process.env.HASURA_ADMIN_SECRET
-  }
-})
+    "X-Hasura-Admin-Secret": process.env.HASURA_ADMIN_SECRET,
+  },
+});
 
 const LOGIN = `
   query($email: String!) {
@@ -19,7 +19,7 @@ const LOGIN = `
       password
     }
   }
-`
+`;
 
 const SIGNUP = `
   mutation ($name: String!, $username: String!, $email: String!, $password: String!) {
@@ -32,74 +32,85 @@ const SIGNUP = `
       }
     }
   }
-`
+`;
 
 const ME = `
   query($id: uuid) {
     user(where:{id: {_eq: $id}}) { email }
   }
-`
+`;
 
 const resolvers = {
   Query: {
     me: async (_, args, req) => {
       if (req.userId) {
-        const user = await graphql.request(ME, { id: req.userId }).then(data => {
-          return data.user[0]
-        })
-        return { ...user }
+        const user = await graphql
+          .request(ME, { id: req.userId })
+          .then((data) => {
+            return data.user[0];
+          });
+        return { ...user };
       } else {
-        throw new Error('Not logged in.')
+        throw new Error("Not logged in.");
       }
-    }
+    },
   },
   Mutation: {
-    signup: async (_, { email, password, name, username}) => {
-      const hashedPassword = await bcrypt.hash(password, 10)
+    signup: async (_, { email, password, name, username }) => {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      console.log(email, "sign-up");
 
-      const user = await graphql.request(SIGNUP, { email, password: hashedPassword, name, username }).then(data => {
-        return data.insert_users.returning[0]
-      })
+      const user = await graphql
+        .request(SIGNUP, { email, password: hashedPassword, name, username })
+        .then((data) => {
+          return data.time_tracker_users.returning[0];
+        });
 
-      const token = jwt.sign({
-        userId: user.id,
-        'https://hasura.io/jwt/claims': {
-          'x-hasura-user-id': `${user.id}`,
-          'x-hasura-default-role': "user",
-          'x-hasura-allowed-roles': ["user"]
-        }
-      }, process.env.JWT_SECRET);
+      const token = jwt.sign(
+        {
+          userId: user.id,
+          "https://hasura.io/jwt/claims": {
+            "x-hasura-user-id": `${user.id}`,
+            "x-hasura-default-role": "user",
+            "x-hasura-allowed-roles": ["user"],
+          },
+        },
+        process.env.JWT_SECRET
+      );
 
-      return { id: user.id, token }
+      return { id: user.id, token };
     },
     login: async (_, { email, password }) => {
-      console.log('request in server');
+      console.log("request in server");
 
-      const user = await graphql.request(LOGIN, { email }).then(data => {
-      console.log(data, 'data');
+      const user = await graphql.request(LOGIN, { email }).then((data) => {
+        console.log(data, "data");
         return data.time_tracker_users[0];
-      })
+      });
 
-      if (!user) throw new Error('No such user found.')
+      if (!user) throw new Error("No such user found.");
 
-      const valid = await bcrypt.compare(password, user.password)
+      const valid = await bcrypt.compare(password, user.password);
 
       if (valid) {
-        const token = jwt.sign({
-          userId: user.id,
-          'https://hasura.io/jwt/claims': {
-            'x-hasura-user-id': `${user.id}`,
-            'x-hasura-default-role': 'user',
-            'x-hasura-allowed-roles': ['user']
-          }
-        }, process.env.JWT_SECRET)
+        const token = jwt.sign(
+          {
+            userId: user.id,
+            "https://hasura.io/jwt/claims": {
+              "x-hasura-user-id": `${user.id}`,
+              "x-hasura-default-role": "user",
+              "x-hasura-allowed-roles": ["user"],
+            },
+          },
+          process.env.JWT_SECRET
+        );
 
-        return { id: user.id, token }
+        return { id: user.id, token };
       } else {
-        throw new Error('Invalid password.')
+        throw new Error("Invalid password.");
       }
-    }
-  }
-}
+    },
+  },
+};
 
-module.exports = { resolvers }
+module.exports = { resolvers };
