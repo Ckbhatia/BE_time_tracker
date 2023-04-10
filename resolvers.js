@@ -55,6 +55,7 @@ const resolvers = {
   },
   Mutation: {
     signup: async (_, { email, password, name, username}) => {
+      console.log('request in server');
       const hashedPassword = await bcrypt.hash(password, 10)
 
       const user = await graphql.request(SIGNUP, { email, password: hashedPassword, name, username }).then(data => {
@@ -74,6 +75,7 @@ const resolvers = {
     },
     login: async (_, { email, password }) => {
       const user = await graphql.request(LOGIN, { email }).then(data => {
+      console.log(user, 'user');
         return data.users[0];
       })
 
