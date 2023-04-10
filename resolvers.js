@@ -55,7 +55,6 @@ const resolvers = {
   },
   Mutation: {
     signup: async (_, { email, password, name, username}) => {
-      console.log('request in server');
       const hashedPassword = await bcrypt.hash(password, 10)
 
       const user = await graphql.request(SIGNUP, { email, password: hashedPassword, name, username }).then(data => {
@@ -74,9 +73,11 @@ const resolvers = {
       return { id: user.id, token }
     },
     login: async (_, { email, password }) => {
+      console.log('request in server');
+
       const user = await graphql.request(LOGIN, { email }).then(data => {
-      console.log(user, 'user');
-        return data.users[0];
+      console.log(data, 'data');
+        return data.time_tracker_users[0];
       })
 
       if (!user) throw new Error('No such user found.')
