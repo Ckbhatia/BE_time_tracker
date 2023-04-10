@@ -58,12 +58,10 @@ const resolvers = {
   Mutation: {
     signup: async (_, { email, password, name, username }) => {
       const hashedPassword = await bcrypt.hash(password, 10);
-      console.dir(email, password, name, username, "sign-up");
 
       const user = await graphql
         .request(SIGNUP, { email, password: hashedPassword, name, username })
         .then((data) => {
-          console.log(data, "data");
           return data.insert_time_tracker_users.returning[0];
         });
 
@@ -82,10 +80,8 @@ const resolvers = {
       return { id: user.id, token };
     },
     login: async (_, { email, password }) => {
-      console.log("request in server");
 
       const user = await graphql.request(LOGIN, { email }).then((data) => {
-        console.log(data, "data");
         return data.time_tracker_users[0];
       });
 
